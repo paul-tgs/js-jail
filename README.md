@@ -8,6 +8,10 @@ A script defines one function, such as `main`, and is called once per input with
 packages use the same API, seeded random behavior, and JSON-only contract, so browser previews and server results can
 stay in agreement.
 
+The seed resets the random stream, not the script's state. While a script remains loaded, its top-level state persists
+between calls in both packages. For results determined only by the input and seed, write a pure entry function; a new
+jail starts with fresh script state.
+
 ## Node approach
 
 [`@js-jail/node`](node/README.md) is the server-side package for macOS and Node 25+. It combines a fresh `vm` context,

@@ -31,6 +31,10 @@ per call with that call's `input`, with a seeded `rand()` that is also `Math.ran
 mulberry32: a script answers the same numbers in either jail). The answers are parsed JSON, and **still untrusted
 data**: check them before you use them.
 
+The seed resets the random stream, not the script's state. A loaded script keeps its top-level state between calls;
+starting a new jail gives it fresh state. For results determined only by the input and seed, write a pure entry
+function.
+
 ## The layers
 
 | Layer | What | Holds against |
