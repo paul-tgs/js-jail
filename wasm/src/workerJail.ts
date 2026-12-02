@@ -180,3 +180,14 @@ export class WorkerJail {
     this.settle((p) => p.reject(new Error(why)));
   }
 }
+
+/** Runs one call in a new worker jail, so it cannot inherit state from an earlier call. */
+export async function runFreshInWorker(code: string, call: JailCall, options: WorkerJailOptions): Promise<JailResult> {
+  const jail = new WorkerJail(options);
+  try {
+    const [result] = await jail.run(code, [call]);
+    return result;
+  } finally {
+    jail.stop();
+  }
+}

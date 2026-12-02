@@ -5,7 +5,7 @@ import * as api from '../src/index.ts';
 /** The package's entry (`src/index.ts`) and its manifest: what it exports, and which QuickJS each platform gets. */
 describe('@js-jail/wasm', () => {
   it('exports both jails, the engine and the worker side', () => {
-    expect(Object.keys(api).sort()).toEqual(['ENGINE_DEFAULTS', 'EngineFailure', 'QuickEngine', 'WasmJail', 'WorkerJail', 'loadQuickJS', 'preludeSource', 'serveJail']);
+    expect(Object.keys(api).sort()).toEqual(['ENGINE_DEFAULTS', 'EngineFailure', 'QuickEngine', 'WasmJail', 'WorkerJail', 'loadQuickJS', 'preludeSource', 'runFresh', 'runFreshInWorker', 'serveJail']);
   });
 
   it('maps #variant to a browser and a Node build of the same QuickJS', () => {
