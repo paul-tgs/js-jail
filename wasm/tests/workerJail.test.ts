@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { loadQuickJS } from '../src/jail.ts';
 import { serveJail, type FromWorker, type ToWorker, type WorkerScope } from '../src/serve.ts';
-import { WorkerJail, type WorkerLike } from '../src/workerJail.ts';
+import { WorkerJail, runFreshInWorker, type WorkerLike } from '../src/workerJail.ts';
 
 /**
  * The worker jail (`src/workerJail.ts`) against an in-process stand-in for a Web Worker that serves exactly as
@@ -39,6 +39,18 @@ function inProcessWorker(serve = true): TestWorker {
 const one = async (j: WorkerJail, code: string, input: unknown = 'x') => (await j.run(code, [{ input }]))[0];
 
 describe('WorkerJail', () => {
+  it('starts a fresh worker and state for each runFreshInWorker call', async () => {
+    const workers: TestWorker[] = [];
+    const options = { worker: () => (workers.push(inProcessWorker()), workers.at(-1)!) };
+    const code = 'let calls = 0; function main() { return [++calls, rand()]; }';
+    const first = await runFreshInWorker(code, { input: null, seed: 42 }, options);
+    const second = await runFreshInWorker(code, { input: null, seed: 42 }, options);
+    expect(first).toEqual({ value: [1, expect.any(Number)] });
+    expect(second).toEqual(first);
+    expect(workers).toHaveLength(2);
+    expect(workers.every((worker) => worker.terminated)).toBe(true);
+  });
+
   it('runs scripts in one worker: answers, load errors (not counted) and timeouts inside QuickJS', async () => {
     const workers: TestWorker[] = [];
     const jail = new WorkerJail({ worker: () => (workers.push(inProcessWorker()), workers.at(-1)!), maxFailures: 1 });

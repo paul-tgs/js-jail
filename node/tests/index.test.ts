@@ -4,7 +4,7 @@ import * as api from '../src/index.ts';
 /** The package's entry (`src/index.ts`): what it exports, and nothing else. */
 describe('@js-jail/node', () => {
   it('exports the jail, its layers and the worker source', () => {
-    expect(Object.keys(api).sort()).toEqual(['JsJail', 'NODE_FLAGS', 'SANDBOX_EXEC', 'ScriptError', 'hasSeatbelt', 'jailCommand', 'nodeFlags', 'scriptHash', 'seatbeltProfile', 'workerSource']);
+    expect(Object.keys(api).sort()).toEqual(['JsJail', 'NODE_FLAGS', 'SANDBOX_EXEC', 'ScriptError', 'hasSeatbelt', 'jailCommand', 'nodeFlags', 'runFresh', 'scriptHash', 'seatbeltProfile', 'workerSource']);
   });
 
   it('hashes a script the same way every time, and two scripts apart', () => {

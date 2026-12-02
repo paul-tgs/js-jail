@@ -46,10 +46,17 @@ Without macOS (or with `seatbelt: false`), layer 3 is missing; `jail.seatbelt` t
   and escape them before they go into HTML or SVG.
 - Layer 3 is macOS only.
 
+## Fresh-state calls
+
+For one call with fresh script state, use `runFresh(code, call, options)`. It creates and stops a jail for that call,
+so repeated invocations cannot inherit top-level state. This pays the worker startup cost each time; use `JsJail` for
+warm or batched calls.
+
 ## API
 
 - `new JsJail(options)`: `entry`, `inputRand`, `seatbelt`, `removeGlobals`, `callMs`, `loadMs`, `heapMb`, `maxAnswer`, `requestBaseMs`, `perCallMs`, `requestMaxMs`, `maxFailures`, `onWarn`
 - `jail.run(code, calls)`: resolves to `{ value } | { error }` per call, and never rejects
+- `runFresh(code, call, options)`: runs one call in a new jail, then stops it
 - `jail.stop()`
 - `jailCommand(script, cwd, seatbelt)`: the command that runs any script in layers 2 and 3 (for probes)
 - `seatbeltProfile(node, cwd)`, `nodeFlags(heapMb)`, `hasSeatbelt()`, `scriptHash(code)`

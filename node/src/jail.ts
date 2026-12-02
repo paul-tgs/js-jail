@@ -266,3 +266,14 @@ export class JsJail {
     this.fail(why);
   }
 }
+
+/** Runs one call in a new jail, so it cannot inherit state from an earlier call. */
+export async function runFresh(code: string, call: JailCall, options: JsJailOptions = {}): Promise<JailResult> {
+  const jail = new JsJail(options);
+  try {
+    const [result] = await jail.run(code, [call]);
+    return result;
+  } finally {
+    jail.stop();
+  }
+}

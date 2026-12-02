@@ -57,6 +57,13 @@ does not load or defines no entry function fails right away, and that does not c
   they go into HTML or SVG.
 - It does not draw or touch the DOM. A script that renders UI needs a different sandbox, such as a sandboxed iframe.
 
+## Fresh-state calls
+
+For one call with fresh script state, use `runFresh(code, call, options)` or, in a browser, `runFreshInWorker(code,
+call, options)`. Each creates and stops a new jail (or worker), so repeated invocations cannot inherit top-level
+state. This pays the startup and module-loading cost each time; use `WasmJail` or `WorkerJail` for warm or batched
+calls.
+
 ## API
 
 - `new WasmJail(options)`: `entry`, `inputRand`, `removeGlobals`, `callMs`, `loadMs`, `memoryMb`, `stackKb`,
@@ -64,6 +71,8 @@ does not load or defines no entry function fails right away, and that does not c
 - `new WorkerJail(options)`: the same engine options, plus `worker` (required), `requestBaseMs`, `perCallMs`,
   `requestMaxMs`, `startMs`
 - `jail.run(code, calls)`: resolves to `{ value } | { error }` per call, and never rejects
+- `runFresh(code, call, options)`: runs one call in a new in-thread jail, then stops it
+- `runFreshInWorker(code, call, options)`: runs one call in a new worker jail, then terminates it
 - `jail.stop()`
 - `QuickEngine`, `serveJail(scope, load)`, `loadQuickJS()`: the parts, for your own host
 

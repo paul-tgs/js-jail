@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { JsJail } from '../src/jail.ts';
+import { JsJail, runFresh } from '../src/jail.ts';
 
 /**
  * The jail (`src/jail.ts`), attacked: every script here runs for real in the worker (the vm context, Node's permission
@@ -21,6 +21,14 @@ const errorOf = async (code: string) => {
 };
 
 describe('the jail', () => {
+  it('starts fresh state for each runFresh call', async () => {
+    const code = 'let calls = 0; function main() { return [++calls, rand()]; }';
+    const first = await runFresh(code, { input: null, seed: 42 }, { seatbelt: false });
+    const second = await runFresh(code, { input: null, seed: 42 }, { seatbelt: false });
+    expect(first).toEqual({ value: [1, expect.any(Number)] });
+    expect(second).toEqual(first);
+  });
+
   it('calls the entry function with each input and answers its JSON, rand seeded per call', async () => {
     const [a, b, c] = await jail.run(ECHO, [{ input: { n: 1 }, seed: 7 }, { input: [1, 'two'], seed: 7 }, { input: null, seed: 8 }]);
     expect(a).toMatchObject({ value: { got: { n: 1 } } });
